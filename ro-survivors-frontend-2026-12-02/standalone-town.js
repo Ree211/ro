@@ -19,6 +19,8 @@ import {connectTownFriends} from "./standalone-town-friends.js";
 import { mountTownPartyInvites } from "./standalone-town-party.js";
 import { mountStandaloneParty } from "./standalone-party-ui.js";
 import { mountPartyWindow } from "./standalone-party-window.js";
+import { mountWarNotices } from "./standalone-town-war-news.js";
+import { mountTownBanners } from "./standalone-town-banners.js";
 import { mountTownCaptain } from "./standalone-town-captain.js";
 import { mountTownServices, requestSoloLaunch } from "./standalone-town-services.js";
 export { townArrivalPoint } from "./standalone-town-services.js";
@@ -160,7 +162,7 @@ function createUI(lobby, area, onExit, onCharacter, onRetry, chatUI) {
   };
 }
 
-export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, look, jobs, equipment, encodeFacing, applyPeerPose, createChat, formatEmote, onCharacter, onExit, configLoader, party, captain, services = null, quick = null, inspect = null }) {
+export async function mountSouthGateTown({ lobby, area, three, camera, tileSize, name, look, jobs, equipment, encodeFacing, applyPeerPose, createChat, formatEmote, onCharacter, onExit, configLoader, party, captain, services = null, quick = null, inspect = null }) {
   const whisperIdentity = await createWhisperIdentity();
   const id = whisperIdentity.id, remote = new Map();
   const restoreCamera = installTownCameraGuard(lobby, area, camera, tileSize);
@@ -196,6 +198,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
     inspect:peerId=>inspector?.request(peerId)});
   const detachGuild = guildService?.attachTown({
     contact: townFriends.presence, root: ui.root,
+    busy: () => !!(partyUI?.room || partyUI?.working || quickParty?.seeking || pvpChallenges?.busy),
     syncGuild: chatUI.syncGuild, readingGuild: () => chatUI.chat.currentChannel === "guild",
     refresh() {
       paintGuildBadge(lobby.nameLabel, guildService.badge());
@@ -223,7 +226,8 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   // instead of staying together like a party the players built themselves.
   const quickEnded = !!party?.resume && isQuickPartyClient(party.resume);
   if (quickEnded) party.resume.close();
-  const partyReady = party ? mountStandaloneParty({...party,onChat:chatUI.partyMessage,onBattleCount:ui.battleCount,resume:quickEnded?null:party.resume,beforeQuickPvp:()=>quickParty?.cancel(false),interactionBlocked,actions:ui.root.querySelector(".town-actions"),onChange:state=>{if(state.challenging||state.room?.quickQueue||state.room?.mode==="pvp")quickParty?.cancel(false);partyWindow?.update(state);chatUI.syncParty(state);syncQuickEntry();refreshPartyPresence();},
+  const warNotices = party ? mountWarNotices(ui.root, chatUI.system) : null;
+  const partyReady = party ? mountStandaloneParty({...party,onChat:chatUI.partyMessage,onBattleCount:ui.battleCount,onWarNotice:warNotices.show,resume:quickEnded?null:party.resume,beforeQuickPvp:()=>quickParty?.cancel(false),interactionBlocked,actions:ui.root.querySelector(".town-actions"),onChange:state=>{if(state.challenging||state.room?.quickQueue||state.room?.mode==="pvp")quickParty?.cancel(false);partyWindow?.update(state);chatUI.syncParty(state);syncQuickEntry();refreshPartyPresence();},
     onStart:(client,room)=>{if(quickParty?.owns(room))markQuickPartyClient(client);party.onStart(client,room);}}).then(controller => {
     if (disposed) controller?.destroy(); else partyUI = controller;
     if (!disposed && quickEnded) chatUI.system("快速組隊的戰鬥結束，隊伍已解散。想再出發可以再次快速組隊。");
@@ -362,7 +366,7 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   const stop = () => { lobby.keys.clear(); lobby.movePath = null; velocity = { x: 0, y: 0 }; motionGate.reset(); };
   const visibility = () => { if (document.hidden) { stop(); lobby.sendPosition(0.016); } else network?.resync(); };
   const escape = event => {
-    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
+    if (event.key !== "Escape" || event.target?.closest?.("#lobby-chat, #game-guild, #guild-war, #cloud-save") || document.querySelector(".overlay:not(.hidden)")) return;
     event.preventDefault(); event.stopImmediatePropagation();
     chatUI.input.blur(); stop();
   };
@@ -384,12 +388,15 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
   document.addEventListener("visibilitychange", visibility);
   // World boss announcements from the battle service, only while at the south gate.
   const worldBossTicker = party ? mountWorldBossTicker({ root: ui.root, system: line => chatUI.system(line) }) : null;
+  let banners;
   const originalDestroy = lobby.destroy.bind(lobby);
   lobby.destroy = () => {
     if (!disposed) {
       disposed = true; bootGeneration++;
       detachGuild?.();
       townFriends.destroy();
+      banners?.destroy();
+      warNotices?.destroy();
       worldBossTicker?.destroy();
       rooms.dispose();
       lobby.setAvatar = nativeSetAvatar;
@@ -404,6 +411,11 @@ export async function mountSouthGateTown({ lobby, area, camera, tileSize, name, 
     originalDestroy();
   };
   await partyReady;
+  if (!disposed && guildService && three && partyUI?.serverUrl) {
+    banners = mountTownBanners({
+      area, three, world: lobby.world3d, root: ui.root, serverUrl: partyUI.serverUrl,
+    });
+  }
   if(!disposed&&partyUI&&partyInvites)quickParty=createQuickParty({
     myId:id,getNetwork:()=>network,getParty:()=>partyUI,root:ui.root.querySelector(".town-heading"),system:chatUI.system,
     canStart:trip=>party.canStart(trip),stageName:stage=>party.stageName?.(stage),
