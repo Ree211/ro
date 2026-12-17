@@ -55,7 +55,7 @@ import { createStandaloneJeweler } from "../standalone-jeweler.js";
 import { createStandaloneTowerStore, StandaloneTowerError } from "../standalone-tower.js";
 import { createStandaloneTowerRuntime } from "../standalone-tower-runtime.js";
 import { createStandaloneCollectionStore, showStandaloneCollection, createStandaloneWikiSection } from "../standalone-content.js";
-import { mountBattleControls, pickSkillDeity, wantsAutoDeity } from "../standalone-battle-controls.js";
+import { mountBattleControls, mountMinimapToggle, pickSkillDeity, wantsAutoDeity } from "../standalone-battle-controls.js";
 installPartyPickerTaps();
 function gearSkillOptions(character) {
   return {
@@ -602,7 +602,7 @@ const localFestivalControls={
   lit:()=>dT(),
   light:enabled=>uT(enabled),
 };
-const ux=a=>d(zL[a]??a),hx=[1,2,4],yy=new Map;function iR(a){const e=yy.get(a);return e!==void 0?e:(yy.set(a,null),fetch(`assets/sprites/${a}.json`).then(t=>t.json()).then(t=>{const s=new Image;s.onload=()=>yy.set(a,{img:s,f:t.frames[0]}),s.src=`assets/sprites/${t.image}`}).catch(()=>{}),null)}const rR=28,op=[];class lR{constructor(e){w(this,"game");w(this,"canvas");w(this,"ctx");w(this,"img",new Image);w(this,"coords");w(this,"zoomIndex",0);w(this,"size",0);w(this,"lastCoords","");w(this,"lastArea","");w(this,"blink",0);this.game=e;const t=document.getElementById("minimap");t.dataset.map=e.map.name;this.canvas=t.querySelector("canvas"),this.ctx=this.canvas.getContext("2d",{willReadFrequently:!0}),this.coords=document.getElementById("minimap-coords"),document.getElementById("minimap-name").textContent=ux(e.map.name),this.img.src=e.map.minimap??"",t.querySelector('[data-zoom="in"]').onclick=()=>this.setZoom(1),t.querySelector('[data-zoom="out"]').onclick=()=>this.setZoom(-1),t.classList.toggle("hidden",!e.map.minimap)}destroy(){for(const e of document.querySelectorAll("#minimap [data-zoom]"))e.onclick=null}setZoom(e){this.zoomIndex=Math.max(0,Math.min(hx.length-1,this.zoomIndex+e))}update(e){const t=this.game,s=t.map,n=t.player,o=this.canvas.clientWidth,i=Math.min(2,window.devicePixelRatio||1),r=Math.round(o*i);r!==this.size&&(this.size=r,this.canvas.width=this.canvas.height=r);const l=n.x/dt*2,c=n.y/dt*2,u=t.mapAreas?.find(F=>l>=F.x0&&l<F.x1&&c>=F.y0&&c<F.y1)??s.minimapBounds,h=u?{x0:u.x0*dt/2,y0:u.y0*dt/2,x1:u.x1*dt/2,y1:u.y1*dt/2}:{x0:0,y0:0,x1:s.width*dt,y1:s.height*dt},m=u?.name?d(u.name):ux(s.name);m!==this.lastArea&&(this.lastArea=m,document.getElementById("minimap-name").textContent=m);const f=Math.floor(l-((u==null?void 0:u.x0)??0)),g=Math.floor(((u==null?void 0:u.y1)??s.height*2)-c),y=`(${f}, ${g})`;if(y!==this.lastCoords&&(this.lastCoords=y,this.coords.textContent=y),!this.img.complete||!this.img.naturalWidth)return;const p=this.ctx,b=this.size,v=s.width*dt,x=s.height*dt,k=hx[this.zoomIndex],M=h.x1-h.x0,E=h.y1-h.y0,$=(u?Math.max(M,E):Math.min(M,E))/k,C=$,L=(F,V,J,ne)=>V<=ne?F+(V-ne)/2:Math.max(F,Math.min(F+V-ne,J-ne/2)),T=L(h.x0,M,n.x,$),q=L(h.y0,E,n.y,C),minimap=s.minimapBounds;
+const ux=a=>a==="endless"?Th(a):d(zL[a]??a),hx=[1,2,4],yy=new Map;function iR(a){const e=yy.get(a);return e!==void 0?e:(yy.set(a,null),fetch(`assets/sprites/${a}.json`).then(t=>t.json()).then(t=>{const s=new Image;s.onload=()=>yy.set(a,{img:s,f:t.frames[0]}),s.src=`assets/sprites/${t.image}`}).catch(()=>{}),null)}const rR=28,op=[];class lR{constructor(e){w(this,"game");w(this,"canvas");w(this,"ctx");w(this,"img",new Image);w(this,"coords");w(this,"zoomIndex",0);w(this,"size",0);w(this,"lastCoords","");w(this,"lastArea","");w(this,"blink",0);this.game=e;const t=document.getElementById("minimap");t.dataset.map=e.map.name;this.toggle=mountMinimapToggle(t,e.endless,S);this.canvas=t.querySelector("canvas"),this.ctx=this.canvas.getContext("2d",{willReadFrequently:!0}),this.coords=document.getElementById("minimap-coords"),document.getElementById("minimap-name").textContent=ux(e.map.name),this.img.src=e.map.minimap??"",t.querySelector('[data-zoom="in"]').onclick=()=>this.setZoom(1),t.querySelector('[data-zoom="out"]').onclick=()=>this.setZoom(-1),t.classList.toggle("hidden",!e.map.minimap)}destroy(){this.toggle.destroy();for(const e of document.querySelectorAll("#minimap [data-zoom]"))e.onclick=null}setZoom(e){this.zoomIndex=Math.max(0,Math.min(hx.length-1,this.zoomIndex+e))}update(e){if(this.toggle.collapsed)return;const t=this.game,s=t.map,n=t.player,o=this.canvas.clientWidth,i=Math.min(2,window.devicePixelRatio||1),r=Math.round(o*i);r!==this.size&&(this.size=r,this.canvas.width=this.canvas.height=r);const l=n.x/dt*2,c=n.y/dt*2,u=t.mapAreas?.find(F=>l>=F.x0&&l<F.x1&&c>=F.y0&&c<F.y1)??s.minimapBounds,h=u?{x0:u.x0*dt/2,y0:u.y0*dt/2,x1:u.x1*dt/2,y1:u.y1*dt/2}:{x0:0,y0:0,x1:s.width*dt,y1:s.height*dt},m=u?.name?d(u.name):ux(s.name);m!==this.lastArea&&(this.lastArea=m,document.getElementById("minimap-name").textContent=m);const f=Math.floor(l-((u==null?void 0:u.x0)??0)),g=Math.floor(((u==null?void 0:u.y1)??s.height*2)-c),y=`(${f}, ${g})`;if(y!==this.lastCoords&&(this.lastCoords=y,this.coords.textContent=y),!this.img.complete||!this.img.naturalWidth)return;const p=this.ctx,b=this.size,v=s.width*dt,x=s.height*dt,k=hx[this.zoomIndex],M=h.x1-h.x0,E=h.y1-h.y0,$=(u?Math.max(M,E):Math.min(M,E))/k,C=$,L=(F,V,J,ne)=>V<=ne?F+(V-ne)/2:Math.max(F,Math.min(F+V-ne,J-ne/2)),T=L(h.x0,M,n.x,$),q=L(h.y0,E,n.y,C),minimap=s.minimapBounds;
     // A supplied room image spans just its GAT bounds. Project the same
     // viewport as the markers, even when the camera has extra scenery.
     const scale = Math.min(this.img.naturalWidth/v, this.img.naturalHeight/x);
@@ -2940,6 +2940,31 @@ function bindStageTips(detail, lootTip, script) {
   };
   return hideTips;
 }
+// Keep the stage card ID on the character, including when its story was played.
+// Update only that field on disk so starting a run never writes the shared stash.
+function rememberExpeditionStage(character, stageId) {
+  const stage = zg(stageId);
+  if (!stage || stage.season || character.lastExpeditionStage === stage.id) return;
+  const characters = Tn(), saved = characters.find(entry => entry.id === character.id);
+  if (!saved) return;
+  character.lastExpeditionStage = saved.lastExpeditionStage = stage.id;
+  sd(characters);
+}
+// Keep the chapter boundary after Goblin Throne even when a party filter
+// omits stages from the display order.
+function expeditionPages(only) {
+  const pages = [[]];
+  for (const stage of stageMenu) {
+    if (only ? only.has(stage.id) : !stage.season) pages.at(-1).push(We.indexOf(stage));
+    if (stage.id === "goblin_throne") pages.push([]);
+  }
+  return pages.filter(page => page.length);
+}
+// Rotation switches the list between horizontal and vertical scrolling.
+function revealExpeditionSelection() {
+  document.querySelector("#stages:not(.hidden) #stg-list .sel")?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+window.addEventListener("resize", revealExpeditionSelection);
 function EG(a,e,t){
   const s=hl(a), solo=!t?.party, n=DA(a,s,solo), open=Ff(a,s,solo);
   const isGlastStory = stage => isStandaloneGame() && !t?.party && stage.id === "glast_heim";
@@ -2947,17 +2972,73 @@ function EG(a,e,t){
   // The chapter and expedition share a card but have different final MVPs.
   const labChapter = stage => stage.id === BIOLAB_ID && !(a.stagesCleared ?? []).includes(stage.story)
     ? sn(stage.story) : null;
-try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math.max(0,...open);t&&t.only&&!t.only.has(We[o].id)&&(o=Math.max(0,...open.filter(p=>t.only.has(We[p].id))));const i=p=>{const b=We[p],v=expeditionStageRequirements(a,p,s,solo);return b.map?v.unlocked?v.cleared?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")}:{cls:"locked",text:d("Bloqueado")}:{cls:"soon",text:d("Próximamente")}},r=()=>{va("stg-list").innerHTML=stageMenu.map(p=>{const b=We.indexOf(p);if(t&&t.only?!t.only.has(p.id):p.season)return"";const v=i(b),{minis,mvp}=labChapter(p)??p,x=Tt(mvp.id);return`<button class="stg-card ${v.cls}${b===o?" sel":""}${p.season?" season":""}" data-i="${b}">
+  try { ds.setItem(BA(a.id), JSON.stringify(open.map(index => We[index].id))); } catch {}
+  const available = open.filter(index => !t?.only || t.only.has(We[index].id));
+  const lastId = a.lastExpeditionStage ?? Ah(a.id)?.stage;
+  const last = available.find(index => We[index].id === lastId && !expeditionStageRequirements(a,index,s,solo).closed);
+  const pages = expeditionPages(t?.only);
+  const list = va("stg-list"), pager = va("stg-pages");
+  const initial = last ?? (available.length ? Math.max(...available) : pages[0]?.[0]);
+  const selections = pages.map(page => page[0]);
+  let o, currentPage = -1;
+  const i=p=>{const b=We[p],v=expeditionStageRequirements(a,p,s,solo);return b.map?v.unlocked?v.cleared?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")}:{cls:"locked",text:d("Bloqueado")}:{cls:"soon",text:d("Próximamente")}};
+  function renderCard(b, page) {
+    const p=We[b],v=i(b),{minis,mvp}=labChapter(p)??p,x=Tt(mvp.id);
+    return `<button class="stg-card ${v.cls}${p.season?" season":""}" data-i="${b}" data-page="${page}">
         <span class="stg-face" data-mvp="${mvp.id}">${x?`<img src="${x}" alt="">`:"?"}</span>
         <span class="stg-card-info"><b>${p.name}</b><small>MVP ${p.id===BIOLAB_ID?"×"+(minis.length+1):jo(uu(p.mvp.id))}</small></span>
         <span class="stg-lv">${stageLevelLabel(p)}</span>
         <span class="stg-state">${v.text}</span>
         ${QM(p).badge}
         ${n.has(b)?`<span class="stg-new">${d("¡Nuevo!")}</span>`:""}
-      </button>`}).join(""),va("stg-list").querySelectorAll(".stg-card").forEach(p=>{p.onclick=()=>{o=Number(p.dataset.i),u()}})},l=(p,b,v)=>{const x=Tt(p);return`<div class="stg-boss${v?" mvp":""}" data-mob="${p}">
+      </button>`;
+  }
+  list.innerHTML = pages.flatMap((indices, page) => indices.map(index => renderCard(index, page))).join("");
+  for (const card of list.children) card.onclick = () => selectStage(Number(card.dataset.i));
+  pager.hidden = pages.length < 2;
+  pager.setAttribute("aria-label", d("Expediciones"));
+  pager.replaceChildren(...pages.map((indices, page) => {
+    const button = document.createElement("button");
+    const num = page + 1;
+    button.type = "button";
+    button.className = "ro-btn";
+    button.textContent = S(`Cap. ${num}`, `Ch. ${num}`, `第 ${num} 章`, `Cap. ${num}`, `第${num}章`);
+    button.title = indices.length === 1 ? We[indices[0]].name : `${We[indices[0]].name} – ${We[indices.at(-1)].name}`;
+    button.setAttribute("aria-controls", "stg-list");
+    button.onclick = () => selectStage(selections[page]);
+    return button;
+  }));
+  function selectStage(index) {
+    const page = pages.findIndex(indices => indices.includes(index));
+    if (page < 0 || (currentPage === page && o === index)) return;
+    selections[page] = index;
+    o = index;
+    for (const card of list.children) {
+      card.classList.toggle("hidden", Number(card.dataset.page) !== page);
+      const selected = Number(card.dataset.i) === index;
+      card.classList.toggle("sel", selected);
+      card.setAttribute("aria-current", String(selected));
+    }
+    hideTips();
+    renderDetail();
+    if (page !== currentPage) {
+      currentPage = page;
+      for (const button of pager.children) {
+        const active = button === pager.children[page];
+        button.classList.toggle("primary", active);
+        button.setAttribute("aria-current", active ? "page" : "false");
+      }
+      list.scrollTo(0, 0);
+      va("stg-detail").scrollTop = 0;
+      revealExpeditionSelection();
+    }
+  }
+  const l=(p,b,v)=>{const x=Tt(p);return`<div class="stg-boss${v?" mvp":""}" data-mob="${p}">
       <span class="stg-boss-face">${x?`<img src="${x}" alt="">`:"?"}</span>
       <b>${jo(uu(p))}</b><small>${v?"MVP":"Mini"}${b!==void 0?` · ${d("min")} ${kG(b)}`:""}</small>
-    </div>`},c=()=>{const p=We[o],b=expeditionStageRequirements(a,o,s,solo),v=i(o),x=menuBanner(p.id),k=xG(p),M=(j,N)=>`<span class="stg-req ${j?"ok":"no"}">${j?"✓":"✗"} ${N}</span>`,E=[b.needMvp?M(b.mvpOk,d("Vence a {mvp}",{mvp:jo(uu(b.needMvp.mvp.id))})):"",b.gsMin?M(b.gsOk,d("Gearscore {min} (tienes {gs})",{min:b.gsMin,gs:s})):"",b.jobLvMin?M(b.jobOk,d("Job Lv {n} (tienes {lv})",{n:b.jobLvMin,lv:a.jobLevel})):"",p.story||!b.storyOk?M(b.storyOk,d("Supera la historia")):""].filter(Boolean);
+    </div>`};
+  function renderDetail() {
+    const p=We[o],b=expeditionStageRequirements(a,o,s,solo),v=i(o),x=menuBanner(p.id),k=xG(p),M=(j,N)=>`<span class="stg-req ${j?"ok":"no"}">${j?"✓":"✗"} ${N}</span>`,E=[b.needMvp?M(b.mvpOk,d("Vence a {mvp}",{mvp:jo(uu(b.needMvp.mvp.id))})):"",b.gsMin?M(b.gsOk,d("Gearscore {min} (tienes {gs})",{min:b.gsMin,gs:s})):"",b.jobLvMin?M(b.jobOk,d("Job Lv {n} (tienes {lv})",{n:b.jobLvMin,lv:a.jobLevel})):"",p.story||!b.storyOk?M(b.storyOk,d("Supera la historia")):""].filter(Boolean);
     const labStory = labChapter(p);
     const preview = labStory ?? p;
     const gear = k.gear.map(id => `<span class="stg-loot" data-gear="${id}"><img src="${Ee(id)}" alt="${jo(to(id,""))}"></span>`);
@@ -3000,9 +3081,40 @@ try{ds.setItem(BA(a.id),JSON.stringify(open.map(p=>We[p].id)))}catch{}let o=Math
     q.classList.toggle("hidden", !T || L.disabled || t?.party || !t?.canSkip(T));
     q.textContent = d("Saltar historia");
     q.title = d("Ya la ha superado otro personaje de tu cuenta: te llevas su recompensa sin jugarla (sin EXP)");
-  },u=()=>{hideTips();r();c()};
+  }
   const hideTips = bindStageTips(va("stg-detail"), target => stageLootTip(target, We[o].tier), () => pt[We[o].id]);
-  va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>{ve("stages"),t&&t.onClose&&t.onClose()},va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=storyStage(We[o]);va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=storyStage(We[o]);va("stg-story").disabled||!p||(ve("stages"),e(p))};const g=()=>document.querySelector("#stg-list .stg-card.sel"),y=()=>[va("stg-skip"),va("stg-story"),va("stg-go")].filter(p=>!p.classList.contains("hidden")&&!p.disabled);ro("stages",p=>{const b=p.focused;if(b!=null&&b.classList.contains("stg-card")){if(p.kind==="move"){const v=Un([...document.querySelectorAll("#stg-list .stg-card")],b,p.dx,p.dy);return v&&(v.click(),Ct(g())),!0}if(p.kind==="A"){const v=y(),x=v.find(k=>k.classList.contains("primary"))??v[0];return x&&Ct(x),!0}return!1}return b&&y().includes(b)?p.kind==="move"?(p.dx&&Ct(Un(y(),b,p.dx,0)??b),!0):p.kind==="B"?(Ct(g()),!0):!1:p.kind==="move"||p.kind==="enter"?(Ct(g()),!0):!1},p=>p&&y().includes(p)?[["A",p.textContent??""],...y().length>1?[["←/→","Historia / Partir"]]:[],["B","Volver"]]:[["A","Elegir"],["B","Cerrar"]]),u(),gt("stages")}const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,k0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],ZM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],x0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let S0="all",e$="all",M0=!1,t$=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let zd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(ul,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Hd=null;function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandalonePvpBuild(a);
+  va("stg-gs").innerHTML=`${d("Tu gearscore")}: <b>${s}</b>`,va("stg-close").onclick=()=>{ve("stages"),t&&t.onClose&&t.onClose()},va("stg-go").onclick=()=>{va("stg-go").disabled||(ve("stages"),e(We[o].id))},va("stg-skip").onclick=()=>{const p=storyStage(We[o]);va("stg-skip").classList.contains("hidden")||!p||!t||(ve("stages"),t.onSkip(p))},va("stg-story").onclick=()=>{const p=storyStage(We[o]);va("stg-story").disabled||!p||(ve("stages"),e(p))};
+  const actions = () => [va("stg-skip"), va("stg-story"), va("stg-go")].filter(button => !button.classList.contains("hidden") && !button.disabled);
+  ro("stages", ({focused, kind, dx, dy}) => {
+    if (focused?.classList.contains("stg-card")) {
+      if (kind === "move") {
+        // The next sibling may be on the adjacent page. Reveal it before focusing.
+        const step = getComputedStyle(list).flexDirection === "row" ? dx : dy;
+        const next = step > 0 ? focused.nextElementSibling : step < 0 ? focused.previousElementSibling : null;
+        if (next) { next.click(); Ct(next); }
+        return true;
+      }
+      if (kind !== "A") return false;
+      const options = actions();
+      Ct(options.find(button => button.classList.contains("primary")) ?? options[0]);
+      return true;
+    }
+    if (focused && actions().includes(focused)) {
+      if (kind === "move") {
+        if (dx) Ct(Un(actions(), focused, dx, 0) ?? focused);
+        return true;
+      }
+      if (kind !== "B") return false;
+    } else if (kind !== "move" && kind !== "enter") return false;
+    Ct(list.querySelector(".sel"));
+    return true;
+  }, focused => focused && actions().includes(focused)
+    ? [["A",focused.textContent??""], ...actions().length>1?[["←/→","Historia / Partir"]]:[], ["B","Volver"]]
+    : [["A","Elegir"],["B","Cerrar"]]);
+  gt("stages");
+  selectStage(initial);
+}
+const Se=a=>document.getElementById(a),ot=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),ma=a=>`${Math.round(a*100)}%`,k0=[{id:"all",name:"Todo",slots:null},{id:"weapon",name:"Armas",slots:["weapon"]},{id:"head",name:"Cabeza",slots:["head_top","head_mid","head_low"]},{id:"armor",name:"Armadura",slots:["armor"]},{id:"shield",name:"Escudo",slots:["shield"]},{id:"garment",name:"Capa",slots:["garment"]},{id:"shoes",name:"Calzado",slots:["shoes"]},{id:"acc",name:"Accesorios",slots:["acc"]}],ZM="mats",CG=[Ut.phracon,Ut.emveretarcon,Ut.oridecon,Ut.elunium,Ut.enrichedOridecon,Ut.enrichedElunium],x0=[{id:"all",name:"Todo",slot:null},{id:"weapon",name:"Arma",slot:"weapon"},{id:"headgear",name:"Casco",slot:"headgear"},{id:"armor",name:"Armadura",slot:"armor"},{id:"shield",name:"Escudo",slot:"shield"},{id:"garment",name:"Capa",slot:"garment"},{id:"shoes",name:"Calzado",slot:"shoes"},{id:"accessory",name:"Accesorio",slot:"accessory"}];let S0="all",e$="all",M0=!1,t$=!1;const TG=[{id:"gs",name:"Puntuación"},{id:"quality",name:"Calidad"},{id:"tier",name:"Tier"},{id:"new",name:"Llegada"}];let zd="gs",pi=0,Da="weapon";function AG(a,e){const s=Math.max(...da.map(({id:h})=>e[h])),n=Math.min(ul,Math.max(20,Math.ceil(s/10)*10)),o=(h,m)=>{const f=(h*60-90)*Math.PI/180;return[Math.cos(f)*m,Math.sin(f)*m]},i=h=>da.map((m,f)=>o(f,h(f)).map(g=>g.toFixed(1)).join(",")).join(" "),r=[1,2/3,1/3].map(h=>`<polygon class="ring${h===1?" outer":""}" points="${i(()=>78*h)}"/>`).join(""),l=da.map((h,m)=>{const[f,g]=o(m,78);return`<line class="spoke" x1="0" y1="0" x2="${f.toFixed(1)}" y2="${g.toFixed(1)}"/>`}).join(""),c=h=>m=>78*Math.min(h[da[m].id],n)/n,u=da.map(({id:h,name:m},f)=>{const[g,y]=o(f,100),p=e[h]-a[h];return`<text x="${g.toFixed(1)}" y="${(y-3).toFixed(1)}"><tspan class="lbl">${m}</tspan><tspan class="num" x="${g.toFixed(1)}" dy="13">${a[h]}${p?`<tspan class="bon"> +${p}</tspan>`:""}</tspan></text>`}).join("");return`<svg viewBox="-135 -112 270 228" role="img" aria-label="${d("Estadísticas")}">${r}${l}<polygon class="total" points="${i(c(e))}"/><polygon class="base" points="${i(c(a))}"/>${u}<text class="scale" x="133" y="112">${d("escala")} 0–${n}</text></svg>`}let Hd=null;function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandalonePvpBuild(a);
   const inventoryPages = createItemPages(Se("cp-inventory"), S);
   const equipmentPages = createItemPages(Se("cp-eq-list"), S, 24);
   const Ie = new Set, rt = (tab, render) => () => {
@@ -8246,6 +8358,7 @@ async function enterStandaloneSouthGate(characterId, onBack, options = {}) {
     lobby.inPlaza = (x, y) => area.clamp(x, y);
     pc = characterId;
     document.body.classList.add("in-lobby");
+    g0.guild = "公會"; // Register the South Gate channel in the native chat labels.
     await mountSouthGateTown({
       lobby, area, camera: ut, tileSize: dt, name: character.name, look: Yf(character),
       formatEmote: value => zM(value),
@@ -8408,6 +8521,7 @@ async function LV(){var c;const offline=isStandaloneGame();if(offline)installPar
     installSaveTransfer({
       friendGame: {
         scene:friendScene, appearance:friendAppearance, profile:WA, inspect:inspectFriend,
+        returnToSelect() { if (ce && !W) { Ws(); jc(); } },
         jobs:()=>new Set([...Wt,...za].map(job=>job.id)),
       },
       setPlayBlocked: blocked => { cloudPlayBlocked = blocked; },
@@ -8467,7 +8581,7 @@ window.addEventListener("ro-perf-toggle",()=>{
              W.endless?.state === "pick" || (Ot && gi("pause"))) battleEffects.suspend();
     else battleEffects.frame(u.elapsedMS);
   }
-  Ko?Ko.frame(u.deltaMS/1e3):!er&&(Ot||!W.world3d.loading)&&(tr>0&&W.endless?W.advance(u.deltaMS/1e3*lW(W)):W.advance(u.deltaMS/1e3,qc)),NV(W),Ot==null||Ot.update(u.deltaMS/1e3);const f=performance.now();W.renderWorld();const g=performance.now();GR(u.deltaMS,f-h,g-f,W),yt==null||yt.update(),r==null||r.frame(u.deltaMS,f-h+(performance.now()-g),g-f,W)}catch(f){pE("partida",f)}}),Sq(d1),pN(),window.addEventListener("keydown",u=>{if(Y7()){u.key==="Escape"&&mh();return}const h=u.target;if(!((h==null?void 0:h.tagName)==="INPUT"&&h.type!=="checkbox"&&h.type!=="range")){if(u.key==="Escape")return RV(u);u.ctrlKey||u.metaKey||u.altKey||(u.key.toLowerCase()==="c"&&ce&&pc&&!document.querySelector(".overlay:not(.hidden)")&&A3(pc),u.key.toLowerCase()==="x"&&ce&&!document.querySelector(".overlay:not(.hidden)")&&document.getElementById("lobby-switch").click(),u.key.toLowerCase()==="m"&&H.toggleMute())}}),window.addEventListener("ro-pause",()=>_c()),window.addEventListener("ro-lang",()=>{pc&&os(pc)}),document.addEventListener("visibilitychange",()=>{document.hidden&&Be.autoPause&&(W==null?void 0:W.state)==="playing"&&!Ot&&!Ko&&_c()}),document.getElementById("btn-resume").onclick=()=>_c(),document.getElementById("btn-pause-options").onclick=()=>Df(),document.getElementById("lobby-options").onclick=()=>Df(),document.getElementById("btn-endrun").onclick=()=>{ve("pause"),Pc(!1,!0)},document.getElementById("btn-quit").onclick=()=>{if(ve("pause"),W!=null&&W.endless&&Qt&&!W.player.dead)return yh||W.endless.floors?Pc(!1,!0):void QV();if(!Ts())return Pc(!1,!0);const u=Ht.id,returnTo=W?.southGateReturn;cl(),returnTo?returnTo():os(u)},window.addEventListener("pagehide",()=>{ah("closed"),Ts();if(W?.endless&&Qt){if(Qt.local&&(W.player.dead||yh||W.endless.floors))Qt.finish(Gg(W.endless));else if(!W.player.dead&&!yh)Qt.suspendNow(Gg(W.endless),W.endless.resumeTick())}}),DV(),ec)return void sW(ec);document.addEventListener("visibilitychange",()=>{document.hidden?ah("hidden"):VR(),document.hidden&&Ts()}),new URLSearchParams(location.search).has("diag")&&a.then(()=>tW()),IV();const l=qR();l&&(window.addEventListener("pointerdown",()=>{H.unlock(),ce&&H.music("prontera")},{once:!0}),$d().then(()=>Ov(()=>void os(l))));
+  Ko?Ko.frame(u.deltaMS/1e3):!er&&(Ot||!W.world3d.loading)&&(tr>0&&W.endless?W.advance(u.deltaMS/1e3*lW(W)):W.advance(u.deltaMS/1e3,qc)),NV(W),Ot==null||Ot.update(u.deltaMS/1e3);const f=performance.now();W.renderWorld();const g=performance.now();GR(u.deltaMS,f-h,g-f,W),yt==null||yt.update(),r==null||r.frame(u.deltaMS,f-h+(performance.now()-g),g-f,W)}catch(f){pE("partida",f)}}),Sq(d1),pN(),window.addEventListener("keydown",u=>{if(Y7()){u.key==="Escape"&&mh();return}const h=u.target;if(!((h==null?void 0:h.tagName)==="INPUT"&&h.type!=="checkbox"&&h.type!=="range")){if(u.key==="Escape")return RV(u);if(u.key===" "||u.code==="Space")return expeditionSpace(u);u.ctrlKey||u.metaKey||u.altKey||(u.key.toLowerCase()==="c"&&ce&&pc&&!document.querySelector(".overlay:not(.hidden)")&&A3(pc),u.key.toLowerCase()==="x"&&ce&&!document.querySelector(".overlay:not(.hidden)")&&document.getElementById("lobby-switch").click(),u.key.toLowerCase()==="m"&&H.toggleMute())}}),window.addEventListener("ro-pause",()=>_c()),window.addEventListener("ro-lang",()=>{pc&&os(pc)}),document.addEventListener("visibilitychange",()=>{document.hidden&&Be.autoPause&&(W==null?void 0:W.state)==="playing"&&!Ot&&!Ko&&_c()}),document.getElementById("btn-resume").onclick=()=>_c(),document.getElementById("btn-pause-options").onclick=()=>Df(),document.getElementById("lobby-options").onclick=()=>Df(),document.getElementById("btn-endrun").onclick=()=>{ve("pause"),Pc(!1,!0)},document.getElementById("btn-quit").onclick=()=>{if(ve("pause"),W!=null&&W.endless&&Qt&&!W.player.dead)return yh||W.endless.floors?Pc(!1,!0):void QV();if(!Ts())return Pc(!1,!0);const u=Ht.id,returnTo=W?.southGateReturn;cl(),returnTo?returnTo():os(u)},window.addEventListener("pagehide",()=>{ah("closed"),Ts();if(W?.endless&&Qt){if(Qt.local&&(W.player.dead||yh||W.endless.floors))Qt.finish(Gg(W.endless));else if(!W.player.dead&&!yh)Qt.suspendNow(Gg(W.endless),W.endless.resumeTick())}}),DV(),ec)return void sW(ec);document.addEventListener("visibilitychange",()=>{document.hidden?ah("hidden"):VR(),document.hidden&&Ts()}),new URLSearchParams(location.search).has("diag")&&a.then(()=>tW()),IV();const l=qR();l&&(window.addEventListener("pointerdown",()=>{H.unlock(),ce&&H.music("prontera")},{once:!0}),$d().then(()=>Ov(()=>void os(l))));
   const startGuest = town => { H.unlock(); r5(); $d().then(() => Ov(() => jc(town))); };
   Gt.ready(() => startGuest(false));
   // Read only the local roster. Never block the title or load parts for empty saves.
@@ -8505,7 +8619,39 @@ function IV() {
   };
   for (const type of events) window.addEventListener(type, activate, { capture: true, passive: true });
 }
-const K0=new Set;function pE(a,e){const t=`${a}: ${(e==null?void 0:e.message)??e}`;K0.has(t)||K0.size>20||(K0.add(t),console.error("[frame]",a,e),Jo(`error en el frame (${t.slice(0,120)})`))}function gi(a){return!document.getElementById(a).classList.contains("hidden")}function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-dialog");if(gi("shop")||gi("charcreate"))return;if(gi("stages"))return ve("stages");if(gi("special-dungeons"))return document.getElementById("sd-close").click();if(gi("friends"))return ve("friends");if(gi("cp-sock"))return ve("cp-sock");if(gi("charpanel"))return document.getElementById("cp-back").click();if(W&&(yt!=null&&yt.runStats.isOpen))return yt.runStats.close();if(W)return _c();[...document.querySelectorAll(".overlay:not(.hidden)")].filter(t=>t.id!=="charselect").length||jV()}function A3(a){
+const K0=new Set;function pE(a,e){const t=`${a}: ${(e==null?void 0:e.message)??e}`;K0.has(t)||K0.size>20||(K0.add(t),console.error("[frame]",a,e),Jo(`error en el frame (${t.slice(0,120)})`))}function gi(a){return!document.getElementById(a).classList.contains("hidden")}
+// The difficulty and resume dialogs focus their confirm button immediately.
+// Consume repeats from the original press even after the window has changed.
+let expeditionSpaceHeld = false;
+window.addEventListener("keyup", event => {
+  if (event.key === " " || event.code === "Space") expeditionSpaceHeld = false;
+}, true);
+window.addEventListener("blur", () => { expeditionSpaceHeld = false; });
+function expeditionSpace(event) {
+  if (expeditionSpaceHeld && event.repeat) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
+      || event.target?.isContentEditable || event.target?.matches?.("input, textarea, select")) return;
+  if ((!gi("stages") && !gi("gameover")) || gi("loading")) return;
+  // Use the same frontmost window as controller navigation, including reward dialogs.
+  const front = FD()[0];
+  const button = front?.id === "stages" ? Te("stg-go") : front?.id === "gameover" ? Te("btn-restart") : null;
+  if (!button || button.disabled || !Jt(button)) return;
+  // The same button ends the run while a revive is offered.
+  if (front.id === "gameover" && document.getElementById("btn-revive")) return;
+  const control = event.target?.closest?.("button, a[href]");
+  if (control && control !== button && front.contains(control) && !control.matches("#stg-list .stg-card.sel")) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (!event.repeat) {
+    expeditionSpaceHeld = true;
+    button.click();
+  }
+}
+function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-dialog");if(gi("shop")||gi("charcreate"))return;if(gi("stages"))return ve("stages");if(gi("special-dungeons"))return document.getElementById("sd-close").click();if(gi("friends"))return ve("friends");if(gi("cp-sock"))return ve("cp-sock");if(gi("charpanel"))return document.getElementById("cp-back").click();if(W&&(yt!=null&&yt.runStats.isOpen))return yt.runStats.close();if(W)return _c();[...document.querySelectorAll(".overlay:not(.hidden)")].filter(t=>t.id!=="charselect").length||jV()}function A3(a){
   const inSouthGate = document.body.classList.contains("in-south-gate-town");
   if (inSouthGate && ce) {
     ce.keys.clear();
@@ -8907,7 +9053,10 @@ async function Zi(...a){if(!X0){X0=!0;try{await YV(...a)}finally{X0=!1}}}let X0=
       if (W === game) return re.loadMap(GLAST_EPILOGUE_MAP);
     }).catch(() => { /* The transition retries through the normal map loader. */ });
   }
-  if(new URLSearchParams(location.search),W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>W===T&&ve("loading"))}h&&(await JV(h),Qt?.local&&Qt.restored())}let er=!1;async function JV(a){const e=W;if(!(e!=null&&e.endless))return;const t=document.querySelector("#loading .loading-text");gt("loading"),er=!0,H.hush=!0;const s=q1(a.runs);e.replayMoves=s,e.endless.scripted=a.picks;try{for(;e.ticks<a.ticks&&W===e;){for(let n=0;n<900&&e.ticks<a.ticks;n++)e.tick(Is.STEP);t.textContent=d("Recuperando tu partida… {p} %",{p:Math.floor(e.ticks/Math.max(1,a.ticks)*100)}),await new Promise(n=>setTimeout(n,0))}}finally{er=!1,H.hush=!1,ve("loading")}W!==e||!e.endless||(e.endless.beforeTick(),e.moves=s.slice(0,e.ticks*2),e.replayMoves=null,e.endless.scripted=null,yh=!0,e.endless.offer?Rm(e.endless):e.state==="playing"&&_c())}function Gg(a){const e=a.state==="fight"||a.state==="done"?a.wave.n:a.wave.n-1;return{wave:Math.max(e,a.startWave),cleared:a.cleared,points:a.points,bestWave:a.cleared>0?a.startWave+a.cleared-1:0,score:a.score}}async function QV(){const a=W,e=Qt;if(!(a!=null&&a.endless)||!e||!Ht)return;Qt=null;const t=Ht.id;a.state="paused";const s=await e.suspend(Gg(a.endless),a.endless.resumeTick());Js=!0,cl(),os(t),qe(d("Endless Tower"),"<p>"+(s?d("Partida guardada. Puedes seguirla desde el Guardián de la Torre durante los próximos 7 días, con tu personaje tal como entró. Vuelves al principio del piso en el que estabas, con la puntuación que tenías al empezarlo. Solo se puede retomar una vez: si vuelves a salir, la partida se acaba."):e.local?localTowerMessage({code:"storage"}):d("No se ha podido guardar la partida: el servidor la cerrará con lo que ya tenía."))+"</p>",[{label:d("Vale"),primary:!0}])}function eW(a){const e=new Set,t=new Set,s=(n,o)=>{if(typeof n=="string")!e.has(n)&&(re.manifest.sprites[n]?(e.add(n),Xe[n]&&s(Xe[n],0)):Xe[n]&&!t.has(Xe[n])&&s(Xe[n],0));else if(n&&typeof n=="object"&&o<6&&!t.has(n)){t.add(n);for(const i of Object.values(n))s(i,o+1)}};return s(a,0),e}function tW(){const a=NR(),e=o=>String(o??"").replace(/[&<>]/g,i=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[i]),t=a.map(o=>`<p><b>${e(new Date(o.at).toLocaleString())}</b> · ${e(o.kind)}<br>${e(o.stage)} · ${e(o.job)} · ${Math.floor(o.t/60)}:${String(o.t%60).padStart(2,"0")} de partida (${Math.round((o.at-o.start)/1e3)} s reales)<br>${o.fps} FPS · frame peor ${o.worst} ms · lógica ${o.logic} ms · 3D ${o.world} ms · ${o.enemies} monstruos<br>GPU: ${o.tex} texturas · ${o.geo} geometrías · ${o.prog} shaders · ${o.calls} draw calls${o.heap?` · JS ${o.heap} MB`:""}<br>${e(o.screen)} · resolución ${e(o.res)}${o.events.length?"<br>"+o.events.map(e).join("<br>"):""}</p>`),s=document.getElementById("npc-dialog"),n=()=>s.style.removeProperty("z-index");qe("Diagnóstico",t.join("")||"<p>Sin cierres apuntados.</p>",[{label:"Borrar",run:()=>(localStorage.removeItem("ro-survivors.incidents"),n())},{label:"Cerrar",primary:!0,run:n}]),s.style.zIndex="40"}function P3(a,e){const glast = isStandaloneGame() && e === "glast_heim";
+  if(new URLSearchParams(location.search),W.world3d.loading){const T=W;gt("loading"),T.world3d.whenReady().then(()=>W===T&&ve("loading"))}h&&(await JV(h),Qt?.local&&Qt.restored());
+  if (standalone && !i && !a.dev && a.id !== "dev") rememberExpeditionStage(a, s);
+}
+let er=!1;async function JV(a){const e=W;if(!(e!=null&&e.endless))return;const t=document.querySelector("#loading .loading-text");gt("loading"),er=!0,H.hush=!0;const s=q1(a.runs);e.replayMoves=s,e.endless.scripted=a.picks;try{for(;e.ticks<a.ticks&&W===e;){for(let n=0;n<900&&e.ticks<a.ticks;n++)e.tick(Is.STEP);t.textContent=d("Recuperando tu partida… {p} %",{p:Math.floor(e.ticks/Math.max(1,a.ticks)*100)}),await new Promise(n=>setTimeout(n,0))}}finally{er=!1,H.hush=!1,ve("loading")}W!==e||!e.endless||(e.endless.beforeTick(),e.moves=s.slice(0,e.ticks*2),e.replayMoves=null,e.endless.scripted=null,yh=!0,e.endless.offer?Rm(e.endless):e.state==="playing"&&_c())}function Gg(a){const e=a.state==="fight"||a.state==="done"?a.wave.n:a.wave.n-1;return{wave:Math.max(e,a.startWave),cleared:a.cleared,points:a.points,bestWave:a.cleared>0?a.startWave+a.cleared-1:0,score:a.score}}async function QV(){const a=W,e=Qt;if(!(a!=null&&a.endless)||!e||!Ht)return;Qt=null;const t=Ht.id;a.state="paused";const s=await e.suspend(Gg(a.endless),a.endless.resumeTick());Js=!0,cl(),os(t),qe(d("Endless Tower"),"<p>"+(s?d("Partida guardada. Puedes seguirla desde el Guardián de la Torre durante los próximos 7 días, con tu personaje tal como entró. Vuelves al principio del piso en el que estabas, con la puntuación que tenías al empezarlo. Solo se puede retomar una vez: si vuelves a salir, la partida se acaba."):e.local?localTowerMessage({code:"storage"}):d("No se ha podido guardar la partida: el servidor la cerrará con lo que ya tenía."))+"</p>",[{label:d("Vale"),primary:!0}])}function eW(a){const e=new Set,t=new Set,s=(n,o)=>{if(typeof n=="string")!e.has(n)&&(re.manifest.sprites[n]?(e.add(n),Xe[n]&&s(Xe[n],0)):Xe[n]&&!t.has(Xe[n])&&s(Xe[n],0));else if(n&&typeof n=="object"&&o<6&&!t.has(n)){t.add(n);for(const i of Object.values(n))s(i,o+1)}};return s(a,0),e}function tW(){const a=NR(),e=o=>String(o??"").replace(/[&<>]/g,i=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[i]),t=a.map(o=>`<p><b>${e(new Date(o.at).toLocaleString())}</b> · ${e(o.kind)}<br>${e(o.stage)} · ${e(o.job)} · ${Math.floor(o.t/60)}:${String(o.t%60).padStart(2,"0")} de partida (${Math.round((o.at-o.start)/1e3)} s reales)<br>${o.fps} FPS · frame peor ${o.worst} ms · lógica ${o.logic} ms · 3D ${o.world} ms · ${o.enemies} monstruos<br>GPU: ${o.tex} texturas · ${o.geo} geometrías · ${o.prog} shaders · ${o.calls} draw calls${o.heap?` · JS ${o.heap} MB`:""}<br>${e(o.screen)} · resolución ${e(o.res)}${o.events.length?"<br>"+o.events.map(e).join("<br>"):""}</p>`),s=document.getElementById("npc-dialog"),n=()=>s.style.removeProperty("z-index");qe("Diagnóstico",t.join("")||"<p>Sin cierres apuntados.</p>",[{label:"Borrar",run:()=>(localStorage.removeItem("ro-survivors.incidents"),n())},{label:"Cerrar",primary:!0,run:n}]),s.style.zIndex="40"}function P3(a,e){const glast = isStandaloneGame() && e === "glast_heim";
   const t = o => glast ? glastStoryCleared(o) : (o.stagesCleared ?? []).includes(e) || e === "prt_castle" && !!o.promotion;
   const s=js(),n=s.find(o=>o.id===a);
   if (glast && n && !canEnterGlastStory(n)) return false;
